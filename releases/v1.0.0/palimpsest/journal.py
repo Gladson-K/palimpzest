@@ -1,0 +1,101 @@
+"""Palimpsest - hash-chained, append-only journal (format 1)."""
+import hashlib
+import json
+import os
+import time
+
+SUPPORTED_FORMATS = (1,)
+GENESIS = "0" * 64
+
+
+class JournalError(Exception):
+    pass
+
+
+class TamperError(JournalError):
+    pass
+
+
+class FormatError(JournalError):
+    pass
+
+
+def canon(obj):
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
+def chain_hash(prev, body):
+    return hashlib.sha256((prev + canon(body)).encode("utf-8")).hexdigest()
+
+
+def body_of(rec):
+    return {k: v for k, v in rec.items() if k not in ("prev", "hash")}
+
+
+class Journal:
+    FORMAT = 1  # format written to NEW journals
+
+    def __init__(self, path):
+        self.path = path
+        if not os.path.exists(path) or os.path.getsize(path) == 0:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(canon({"palimpsest": self.FORMAT}) + "\n")
+        self.format = self._read_format()
+        self._head, self._seq = GENESIS, 0
+        for rec in self.records():
+            self._head, self._seq = rec["hash"], rec["seq"]
+
+    @property
+    def head(self):
+        return self._head
+
+    @property
+    def seq(self):
+        return self._seq
+
+    def _read_format(self):
+        with open(self.path, encoding="utf-8") as f:
+            try:
+                fmt = json.loads(f.readline())["palimpsest"]
+            except (ValueError, KeyError, TypeError):
+                raise FormatError("not a palimpsest journal")
+        if fmt not in SUPPORTED_FORMATS:
+            raise FormatError(
+                "journal format %r is not supported by this version (supported: %s)"
+                % (fmt, ", ".join(map(str, SUPPORTED_FORMATS))))
+        return fmt
+
+    def records(self):
+        with open(self.path, encoding="utf-8") as f:
+            f.readline()
+            for n, line in enumerate(f, 2):
+                if line.strip():
+                    try:
+                        yield json.loads(line)
+                    except ValueError:
+                        raise TamperError("line %d is not valid JSON" % n)
+
+    def append(self, type, data, ts=None):
+        body = {"seq": self._seq + 1,
+                "ts": ts if ts is not None else round(time.time(), 6),
+                "type": type, "data": data}
+        rec = dict(body, prev=self._head, hash=chain_hash(self._head, body))
+        with open(self.path, "a", encoding="utf-8") as f:
+            f.write(canon(rec) + "\n")
+            f.flush()
+            os.fsync(f.fileno())
+        self._head, self._seq = rec["hash"], rec["seq"]
+        return rec
+
+    def verify(self):
+        prev, n = GENESIS, 0
+        for rec in self.records():
+            n += 1
+            if rec.get("seq") != n:
+                raise TamperError("sequence gap at record %d" % n)
+            if rec.get("prev") != prev:
+                raise TamperError("broken link at record %d" % n)
+            if chain_hash(prev, body_of(rec)) != rec.get("hash"):
+                raise TamperError("hash mismatch at record %d" % n)
+            prev = rec["hash"]
+        return n

@@ -1,0 +1,6 @@
+services:
+  test:
+    build:
+      context: .
+      args:
+        PYTHON_VERSION: ${PYTHON_VERSION:-3.12}

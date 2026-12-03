@@ -1,0 +1,21 @@
+# CI template — disabled until approved by the repository owner.
+# Rename to ci.yml and enable only after Docker/network use is reviewed.
+name: palimpsest (disabled)
+
+on: [push, pull_request]
+
+jobs:
+  release-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        release: [v1.0.0, v1.1.0, v1.2.0, v1.3.0, v1.4.0]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        run: python -m unittest discover -s "releases/${{ matrix.release }}/tests" -t "releases/${{ matrix.release }}"
+      - name: Cross-version matrix
+        run: python scripts/upgrade_matrix.py

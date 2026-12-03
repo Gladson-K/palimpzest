@@ -1,0 +1,7 @@
+ARG PYTHON_VERSION=3.12
+FROM python:${PYTHON_VERSION}-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+WORKDIR /app
+COPY releases ./releases
+COPY scripts/upgrade_matrix.py ./scripts/upgrade_matrix.py
+CMD ["python", "scripts/upgrade_matrix.py", "/app/releases"]

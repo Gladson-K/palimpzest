@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.pal
+*.seal
+*.bak
+*.tmp
+.env
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
