@@ -14,7 +14,8 @@ palimpsest verify journal.pal      # all versions
 | v1.0.0 -> v1.1.0 | Optional | install; keep working on format 1, or run `palimpsest migrate j.pal` |
 | v1.1.0 -> v1.2.0 | No | install; optionally `seal` |
 | v1.2.0 -> v1.3.0 | No | install; run `doctor` |
-| v1.0.0 -> v1.3.0 | Optional | install; `migrate`; optional `seal` |
+| v1.3.0 -> v1.4.0 | No | install; run `doctor`; use `init`/`tail`/`repair` when needed |
+| v1.0.0 -> v1.4.0 | Optional | install; `migrate`; optional `seal` |
 
 Skipping versions is supported: every release reads every earlier format (checked by `scripts/upgrade_matrix.py`).
 
@@ -33,6 +34,18 @@ Migration **changes record hashes** (the hashed body gains `sv`). Therefore:
 - Format-1 journals: restore `j.pal.fmt1.bak` (or your manual backup).
 - A release that does not know a format exits with code 2 and `journal format N is not supported by this version` - it never guesses. Upgrade the tool or restore a backup.
 - Downgrading the tool *without* migrating back is only safe if no journal was migrated.
+
+## 4a. Crash recovery (v1.4.0+)
+A crash during an append can leave an incomplete last line. `verify` and `doctor` report it as
+tampering; `repair` removes only that torn line after proving the earlier chain is intact and
+keeps `<path>.pal.bad.bak`:
+```bash
+palimpsest verify journal.pal      # TAMPERED: line N is not valid JSON
+palimpsest repair journal.pal      # repaired 1 record(s)
+palimpsest verify journal.pal
+```
+`repair` refuses to touch a valid-looking but altered record in the middle of a journal — restore
+from backup and investigate instead. Concurrent appenders are safe from v1.4.0 onwards.
 
 ## 5. Schema (payload) evolution - the recommended workflow
 1. Never edit old records. Change the payload shape in new code.
@@ -57,3 +70,4 @@ Migration **changes record hashes** (the hashed body gains `sv`). Therefore:
 | `TAMPERED: journal truncated below sealed record` | tail lost | restore from backup, compare with seal |
 | `seal MAC invalid` | wrong `PALIMPSEST_KEY` or edited seal | use correct key; re-seal only after verifying chain |
 | `check-seal` fails right after `migrate` | hashes changed | re-run `palimpsest seal` |
+| `line N is not valid JSON` after a crash | torn trailing append | `palimpsest repair` (keeps `.bad.bak`) |
