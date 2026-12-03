@@ -1,0 +1,8 @@
+[project]
+name = "palimpsest"
+version = "1.2.0"
+description = "Tamper-evident append-only journal"
+requires-python = ">=3.8"
+
+[project.scripts]
+palimpsest = "palimpsest.cli:main"
