@@ -33,6 +33,9 @@ palimpsest repair audit.pal               # keeps audit.pal.bad.bak
 palimpsest verify audit.pal
 ```
 
+`--json` may be given before or after the subcommand, e.g. `palimpsest --json verify audit.pal`
+or `palimpsest doctor audit.pal --json`.
+
 ## Exit codes
 `0` OK · `2` usage/format/key missing · `3` tampering/seal failure.
 

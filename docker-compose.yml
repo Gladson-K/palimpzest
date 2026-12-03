@@ -21,6 +21,11 @@ services:
       context: ./releases/v1.3.0
       args:
         PYTHON_VERSION: ${PYTHON_VERSION:-3.12}
+  test-v1_4_0:
+    build:
+      context: ./releases/v1.4.0
+      args:
+        PYTHON_VERSION: ${PYTHON_VERSION:-3.12}
   upgrade-matrix:
     build:
       context: .
