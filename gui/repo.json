@@ -1,0 +1,23 @@
+{
+  "name": "Palimpsest",
+  "slug": "palimpsest",
+  "repo": "https://github.com/Gladson-K/palimpzest",
+  "tagline": "Tamper-evident append-only journal",
+  "description": "Portable hash-chained journal with verification, HMAC seals and repair.",
+  "version": "1.4.0",
+  "stack": [
+    "Python",
+    "CLI",
+    "Integrity"
+  ],
+  "safety": null,
+  "checks": [
+    "python -m unittest discover -s tests -t .",
+    "python scripts/upgrade_matrix.py"
+  ],
+  "links": {
+    "Repository": "https://github.com/Gladson-K/palimpzest",
+    "README": "https://github.com/Gladson-K/palimpzest#readme"
+  },
+  "footer": "Read-only local console \u00b7 synthetic/demo data only"
+}
