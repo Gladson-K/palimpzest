@@ -19,5 +19,14 @@
     "Repository": "https://github.com/Gladson-K/palimpzest",
     "README": "https://github.com/Gladson-K/palimpzest#readme"
   },
-  "footer": "Read-only local console \u00b7 synthetic/demo data only"
+  "footer": "Read-only local console · synthetic/demo data only",
+  "domain": "Software & ML",
+  "use_cases": [
+    "Verify an append-only journal hash chain and HMAC seals without mutating the file.",
+    "Run repair and format-upgrade checks across historical release formats.",
+    "Use as a portable integrity log for offline evidence and release records."
+  ],
+  "quick_start": "python -m unittest discover -s tests -t .\npython scripts/upgrade_matrix.py",
+  "models": [],
+  "accent": "#a8e0a0"
 }
